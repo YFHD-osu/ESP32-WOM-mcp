@@ -1,0 +1,14 @@
+# wom-mcp
+
+> Wake-on-MQTT MCP server for EMQX Cloud — let AI check your PC status and wake computers remotely.
+
+## About
+
+`wom-mcp` is a Node.js Model Context Protocol (MCP) server that connects to EMQX Cloud over WebSocket MQTT (`esp32/wake`), automatically logs in using `EMQX_USERNAME` and `EMQX_PASSWORD`, recovers from expired MQTT or HTTP sessions, and exposes `get_devices_status`, `wake_device`, and `login_emqx` tools over both `stdio` and Streamable HTTP transports.
+
+- License: MIT
+
+## Docs
+
+- [Full Reference](llms-full.txt)
+- [README](README.md)

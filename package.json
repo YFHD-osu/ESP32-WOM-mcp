@@ -1,0 +1,20 @@
+{
+  "name": "wom-mcp",
+  "version": "1.0.0",
+  "description": "MCP server for Wake-on-MQTT via EMQX Cloud",
+  "type": "module",
+  "main": "src/index.js",
+  "bin": {
+    "wom-mcp": "src/index.js"
+  },
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "mqtt": "^5.10.0",
+    "pino": "^9.6.0",
+    "pino-pretty": "^13.0.0",
+    "zod": "^3.24.0"
+  }
+}

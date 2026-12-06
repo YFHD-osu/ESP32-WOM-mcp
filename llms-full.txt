@@ -1,0 +1,38 @@
+# wom-mcp — Full Reference
+
+> Wake-on-MQTT MCP server for EMQX Cloud with automatic login, session expiration recovery, timestamped logging, and stdio / Streamable HTTP transport support.
+
+## Overview
+
+`wom-mcp` bridges AI assistants to an ESP32 Wake-on-LAN controller via EMQX Cloud MQTT. It mirrors the authentication and `esp32/wake` messaging protocol from `script.js` and packages it as an `npx`-runnable MCP server.
+
+Note: It typically takes about 30 seconds after waking a computer before it reports as `online`.
+
+## Features
+
+- Automatic EMQX Cloud login via `EMQX_USERNAME` / `EMQX_PASSWORD` (or `--username` / `--password`)
+- Transparent MQTT session expiry / disconnect recovery (`withSessionRetry` re-authenticates and retries once)
+- Dual MCP transports: `stdio` (default) and stateful `Streamable HTTP` (`POST`/`GET`/`DELETE` on `/mcp`, plus `GET /health`)
+- Idle MCP HTTP session TTL cleanup (`MCP_SESSION_TTL_MS`, default 30 minutes) and `404` JSON-RPC `-32001` error on expired/unknown `mcp-session-id`
+- Structured timestamped logging to `stderr` via `pino` + `pino-pretty`
+
+## Architecture
+
+| File | Purpose |
+| :--- | :--- |
+| `src/index.js` | CLI/env configuration, MCP tool registration (`login_emqx`, `get_devices_status`, `wake_device`), stdio & Streamable HTTP transports |
+| `src/emqxClient.js` | `EmqxWakeClient` wrapping `mqtt` WSS connection, `esp32/wake` query/wake protocol, and session expiry recovery |
+| `src/logger.js` | `pino` + `pino-pretty` logger writing ISO-timestamped logs to `stderr` (fd 2) |
+| `script.js` | Original browser-based MQTT Wake-on-LAN client used as protocol reference |
+| `package.json` | ESM package definition with `wom-mcp` bin entry for `npx` |
+
+## Tools
+
+1. `get_devices_status(username?, password?)`: Subscribes to `esp32/wake`, publishes `{"cmd":"query"}`, waits for device count and JSON device packets (`na`, `ip`, `im`, `st`), and returns normalized device objects with `deviceId`, `name`, `ip`, `icon`, `online`, and `status`.
+2. `wake_device(device_id?, device_name?, username?, password?)`: Resolves `device_name` to `device_id` if needed, publishes `{"cmd":"wake","dev":<deviceId>}`, and notes the ~30s boot delay before checking status again.
+3. `login_emqx(username, password)`: Logs in or switches EMQX Cloud credentials at runtime.
+
+## Running
+
+- stdio: `EMQX_USERNAME=... EMQX_PASSWORD=... npx --yes .`
+- Streamable HTTP: `EMQX_USERNAME=... EMQX_PASSWORD=... npx --yes . --transport http --port 3000`
